@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Check, ChevronDown, Layers } from 'lucide-react';
+import {
+  Calculator,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Database,
+  LayoutDashboard,
+  Shield,
+} from 'lucide-react';
 import { getWorkflowCompletionPct } from '@shared/stateEngine';
 import { OperationalState, WorkflowStage } from '@shared/types';
 
@@ -8,6 +16,22 @@ interface WorkflowStepperProps {
   onSelectStage: (stage: WorkflowStage) => void;
   onToggleStageItem: (stageNum: 1 | 2 | 3 | 4 | 5, itemKey: string) => void;
 }
+
+const STAGE_ICONS: Record<number, React.FC<{ className?: string }>> = {
+  1: Database,
+  2: LayoutDashboard,
+  3: Calculator,
+  4: Shield,
+  5: ClipboardCheck,
+};
+
+const SHORT_TITLES: Record<number, string> = {
+  1: 'Data Source',
+  2: 'Canvas Studio',
+  3: 'Calculations',
+  4: 'Permissions',
+  5: 'Publish',
+};
 
 const ITEM_LABELS: Record<string, string> = {
   connect_warehouse: 'Connect Snowflake Prod',
@@ -37,111 +61,100 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
   const currentStage = state.workflow.currentStage;
 
   return (
-    <div className="border-b border-slate-800/80 bg-slate-900/60 px-3 lg:px-5 py-2 shrink-0 relative z-20">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* 5 Stages */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          {state.workflow.stages.map((st, idx) => {
-            const isActive = st.stage === currentStage;
-            const isDone = st.completedItems.length === st.totalItems.length;
-            const doneCount = st.completedItems.length;
-            const totalCount = st.totalItems.length;
+    <div className="h-12 border-b border-white/[0.06] bg-[#070a14] px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 relative z-20">
+      {/* Unified 5-Stage Pill Bar */}
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06] overflow-x-auto">
+        {state.workflow.stages.map((st) => {
+          const isActive = st.stage === currentStage;
+          const isDone = st.completedItems.length === st.totalItems.length;
+          const Icon = STAGE_ICONS[st.stage] || LayoutDashboard;
 
-            return (
-              <React.Fragment key={st.stage}>
-                <div className="relative flex items-center">
-                  <button
-                    onClick={() => onSelectStage(st)}
-                    className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                      isActive
-                        ? 'bg-indigo-600/20 border-indigo-500/60 text-indigo-100 shadow-sm shadow-indigo-500/15'
-                        : isDone
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                        isDone
-                          ? 'bg-emerald-500 text-slate-950'
-                          : isActive
-                          ? 'bg-indigo-500 text-white'
-                          : 'bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : st.stage}
-                    </span>
-                    <span className="whitespace-nowrap hidden md:inline">{st.title}</span>
-                    <span className="whitespace-nowrap md:hidden">Stage {st.stage}</span>
-                    <span className="text-[10px] font-mono opacity-75">
-                      {doneCount}/{totalCount}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() =>
-                      setExpandedStage((prev) => (prev === st.stage ? null : st.stage))
-                    }
-                    title={`Toggle Stage ${st.stage} sub-tasks`}
-                    className="ml-0.5 p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer"
-                  >
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform ${
-                        expandedStage === st.stage ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  {expandedStage === st.stage && (
-                    <div className="absolute left-0 top-full mt-2 w-64 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-3 z-50">
-                      <div className="text-xs font-semibold text-white mb-0.5">{st.title}</div>
-                      <div className="text-[11px] text-slate-400 mb-2.5">{st.subtitle}</div>
-                      <div className="space-y-1.5">
-                        {st.totalItems.map((itemKey) => {
-                          const checked = st.completedItems.includes(itemKey);
-                          return (
-                            <label
-                              key={itemKey}
-                              className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer hover:bg-slate-800/70 px-2 py-1 rounded-md"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => onToggleStageItem(st.stage, itemKey)}
-                                className="rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500"
-                              />
-                              <span className={checked ? 'line-through text-slate-400' : ''}>
-                                {ITEM_LABELS[itemKey] || itemKey}
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {idx < state.workflow.stages.length - 1 && (
-                  <div className="w-3 h-px bg-slate-800 hidden sm:block shrink-0" />
+          return (
+            <div key={st.stage} className="relative flex items-center">
+              <button
+                onClick={() => onSelectStage(st)}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  isActive
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                    : isDone
+                    ? 'text-emerald-300 hover:bg-white/[0.05]'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                }`}
+              >
+                {isDone && !isActive ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <Icon className="w-3.5 h-3.5" />
                 )}
-              </React.Fragment>
-            );
-          })}
-        </div>
+                <span className="whitespace-nowrap">
+                  <span className="opacity-60 mr-1">{st.stage}.</span>
+                  {SHORT_TITLES[st.stage]}
+                </span>
+              </button>
 
-        {/* Overall Workflow Progress Pill */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 text-xs text-slate-300">
-            <Layers className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline text-slate-400">Workflow</span>
-            <span className="font-mono font-semibold text-indigo-300">{completionPct}%</span>
-          </div>
-          <div className="w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
-              style={{ width: `${completionPct}%` }}
-            />
-          </div>
+              <button
+                onClick={() =>
+                  setExpandedStage((prev) => (prev === st.stage ? null : st.stage))
+                }
+                title="Stage checklist"
+                className={`p-1 rounded-md transition cursor-pointer ${
+                  isActive
+                    ? 'text-indigo-200 hover:bg-indigo-500/40'
+                    : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
+                }`}
+              >
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${
+                    expandedStage === st.stage ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {expandedStage === st.stage && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setExpandedStage(null)} />
+                  <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-[#0e1424] border border-white/10 shadow-2xl p-3.5 z-50">
+                    <div className="text-xs font-semibold text-white">{st.title}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 mb-2.5">{st.subtitle}</div>
+                    <div className="space-y-1.5">
+                      {st.totalItems.map((itemKey) => {
+                        const checked = st.completedItems.includes(itemKey);
+                        return (
+                          <label
+                            key={itemKey}
+                            className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer hover:bg-white/[0.04] px-2 py-1.5 rounded-lg"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleStageItem(st.stage, itemKey)}
+                              className="rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500"
+                            />
+                            <span className={checked ? 'line-through text-slate-500' : ''}>
+                              {ITEM_LABELS[itemKey] || itemKey}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Minimal Progress Indicator */}
+      <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        <span className="text-[11px] text-slate-400 font-medium">
+          Progress <span className="text-slate-200 font-mono ml-1">{completionPct}%</span>
+        </span>
+        <div className="w-24 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
+            style={{ width: `${completionPct}%` }}
+          />
         </div>
       </div>
     </div>

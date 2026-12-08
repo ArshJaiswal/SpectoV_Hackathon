@@ -349,7 +349,7 @@ class SessionStore {
           opCount: session.ops.length,
           devices: Array.from(session.devices.values()),
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
     } catch (err) {
       console.error('[MongoDB] Failed to persist session:', (err as Error).message);

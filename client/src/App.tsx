@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calculator, ClipboardCheck, LayoutDashboard, Shield } from 'lucide-react';
 import { DashboardWidget, OperationalState, StateCategory, WorkflowStage } from '@shared/types';
 import { StateSyncClient, SyncStoreSnapshot } from './engine/syncClient';
 import { TopBar } from './components/TopBar';
@@ -96,7 +95,6 @@ export const App: React.FC = () => {
   const handleOpenWizard = () => {
     const existing = snap.state.partialActions.widgetWizard;
     if (existing && existing.active) {
-      // Already active; ensure canvas view & modal visible
       void client.mutate('navigation', 'navigation.activeView', 'canvas', 'Resumed Widget Wizard');
       return;
     }
@@ -165,7 +163,7 @@ export const App: React.FC = () => {
   const activeView = snap.state.navigation.activeView;
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[#060913] text-slate-100 overflow-hidden">
       <TopBar
         snap={snap}
         onTitleChange={(t) =>
@@ -188,6 +186,7 @@ export const App: React.FC = () => {
             'Toggled telemetry drawer'
           )
         }
+        onOpenRecoveryBrief={() => client.openRecoveryBrief()}
         onSwitchDevicePersona={(label, type) => client.switchDevicePersona(label, type)}
       />
 
@@ -197,49 +196,7 @@ export const App: React.FC = () => {
         onToggleStageItem={handleToggleStageItem}
       />
 
-      {/* Sub-navigation Tabs */}
-      <div className="h-10 border-b border-slate-800/80 bg-slate-950 px-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-1">
-          {[
-            { id: 'canvas', label: 'Canvas Studio', icon: LayoutDashboard },
-            { id: 'calculations', label: 'Temp Calculations', icon: Calculator },
-            { id: 'permissions', label: 'Permissions', icon: Shield },
-            { id: 'review', label: 'Review & Publish', icon: ClipboardCheck },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeView === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() =>
-                  handleMutate(
-                    'navigation',
-                    'navigation.activeView',
-                    tab.id,
-                    `Navigated to ${tab.label}`
-                  )
-                }
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-                  active
-                    ? 'bg-indigo-600/20 text-indigo-200 border border-indigo-500/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="font-mono">Session: {snap.sessionId}</span>
-          <span>·</span>
-          <span>{snap.lastSyncMessage}</span>
-        </div>
-      </div>
-
-      {/* Main View Body */}
+      {/* Main Workspace View */}
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
         {activeView === 'canvas' && (
           <DashboardCanvas
@@ -271,7 +228,6 @@ export const App: React.FC = () => {
         onReopenRecoveryBrief={() => client.openRecoveryBrief()}
       />
 
-      {/* Partially Completed Action Wizard */}
       {snap.state.partialActions.widgetWizard?.active && (
         <WidgetWizardModal
           wizard={snap.state.partialActions.widgetWizard}
@@ -289,7 +245,6 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Contextual Reconstruction Brief Modal */}
       <RecoveryBannerModal
         brief={snap.recoveryBrief}
         visible={snap.showRecoveryBanner}
@@ -297,7 +252,6 @@ export const App: React.FC = () => {
         onDismiss={() => client.dismissRecoveryBanner()}
       />
 
-      {/* Cross-Device QR & Handoff Modal */}
       <HandoffModal
         open={handoffOpen}
         sessionId={snap.sessionId}
@@ -306,7 +260,6 @@ export const App: React.FC = () => {
         onSwitchSession={handleSwitchSession}
       />
 
-      {/* Conflict Resolver Modal */}
       <ConflictResolverModal
         open={conflictOpen}
         conflicts={snap.conflicts}
