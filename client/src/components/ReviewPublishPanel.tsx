@@ -27,64 +27,64 @@ export const ReviewPublishPanel: React.FC<ReviewPublishPanelProps> = ({
   const allChecked = Object.values(state.partialActions.pendingPublishChecklist).every(Boolean);
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-10 bg-[#fcfcfb]">
+    <div className="flex-1 overflow-y-auto p-6 lg:p-10 bg-[#F5F7FB]">
       <div className="max-w-4xl mx-auto space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1.5">
+            <div className="text-[10px] uppercase tracking-[0.2em] text-blue-600 font-semibold mb-1.5">
               Stage 05 · Final Sign-Off
             </div>
-            <h2 className="font-serif-editorial text-4xl font-normal text-zinc-950 leading-tight">
-              Review &amp; <span className="italic">release.</span>
+            <h2 className="font-serif-editorial text-4xl font-normal text-slate-900 leading-tight">
+              Review &amp; <span className="italic text-blue-600">release.</span>
             </h2>
-            <p className="text-xs text-zinc-500 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
               Audit uncommitted edits, temporary formulas, and partial actions before deploying live.
             </p>
           </div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.14em] px-3 py-1.5 bg-white text-zinc-950 border border-zinc-200">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
             Workflow {completionPct}%
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="p-5 bg-white border border-zinc-200">
-            <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div className="text-[10px] uppercase tracking-[0.16em] text-amber-600 font-semibold">
               Unsaved Widget Edits
             </div>
-            <div className="font-serif-editorial text-4xl text-zinc-950 mt-2">
+            <div className="font-serif-editorial text-4xl font-medium text-slate-900 mt-2">
               {dirtyWidgets.length}
             </div>
-            <div className="text-[11px] text-zinc-400 mt-2 truncate">
+            <div className="text-[11px] text-slate-400 mt-2 truncate">
               {dirtyWidgets.map((w) => w.title).join(', ') || 'All widgets committed'}
             </div>
           </div>
-          <div className="p-5 bg-white border border-zinc-200">
-            <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div className="text-[10px] uppercase tracking-[0.16em] text-emerald-600 font-semibold">
               Temp Draft Formulas
             </div>
-            <div className="font-serif-editorial text-4xl text-zinc-950 mt-2">
+            <div className="font-serif-editorial text-4xl font-medium text-slate-900 mt-2">
               {dirtyFormulas.length}
             </div>
-            <div className="text-[11px] text-zinc-400 mt-2">
+            <div className="text-[11px] text-slate-400 mt-2">
               Growth +{state.tempCalculations.whatIfGrowthPct}% · Churn {state.tempCalculations.whatIfChurnPct}%
             </div>
           </div>
-          <div className="p-5 bg-white border border-zinc-200">
-            <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs">
+            <div className="text-[10px] uppercase tracking-[0.16em] text-violet-600 font-semibold">
               Pending Access Changes
             </div>
-            <div className="font-serif-editorial text-4xl text-zinc-950 mt-2">
+            <div className="font-serif-editorial text-4xl font-medium text-slate-900 mt-2">
               {state.permissions.draftChangesCount + state.permissions.pendingInvites.length}
             </div>
-            <div className="text-[11px] text-zinc-400 mt-2 capitalize">
+            <div className="text-[11px] text-slate-400 mt-2 capitalize">
               Scope: {state.permissions.shareScope.replace('_', ' ')}
             </div>
           </div>
         </div>
 
         {state.partialActions.widgetWizard?.active && (
-          <div className="p-4 bg-white border border-zinc-950 flex items-center gap-3 text-xs text-zinc-900">
-            <AlertCircle className="w-4 h-4 shrink-0 text-zinc-950" strokeWidth={1.4} />
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-3 text-xs text-amber-900">
+            <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" strokeWidth={1.6} />
             Unfinished Add Widget Wizard at Step {state.partialActions.widgetWizard.step}/3
             {state.partialActions.widgetWizard.draftTitle
               ? ` ("${state.partialActions.widgetWizard.draftTitle}")`
@@ -93,15 +93,15 @@ export const ReviewPublishPanel: React.FC<ReviewPublishPanelProps> = ({
           </div>
         )}
 
-        <div className="p-6 bg-white border border-zinc-200 space-y-4">
-          <div className="text-[10px] uppercase tracking-[0.18em] font-medium text-zinc-500">
+        <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs space-y-4">
+          <div className="text-[10px] uppercase tracking-[0.18em] font-semibold text-slate-500">
             Pre-Publish Sign-Off
           </div>
           <div className="space-y-2">
             {Object.entries(state.partialActions.pendingPublishChecklist).map(([key, val]) => (
               <label
                 key={key}
-                className="flex items-center gap-3 p-3.5 bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 cursor-pointer hover:border-zinc-950 transition"
+                className="flex items-center gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 cursor-pointer hover:border-blue-400 transition"
               >
                 <input
                   type="checkbox"
@@ -114,12 +114,12 @@ export const ReviewPublishPanel: React.FC<ReviewPublishPanelProps> = ({
                       `Updated publish checklist: ${key}`
                     )
                   }
-                  className="border-zinc-300 bg-white accent-zinc-950"
+                  className="rounded border-slate-300 bg-white accent-blue-600"
                 />
-                <span className={val ? 'text-zinc-950 font-medium' : 'text-zinc-500'}>
+                <span className={val ? 'text-slate-900 font-semibold' : 'text-slate-500'}>
                   {CHECKLIST_LABELS[key] || key}
                 </span>
-                {val && <CheckCircle2 className="w-3.5 h-3.5 text-zinc-950 ml-auto" strokeWidth={1.5} />}
+                {val && <CheckCircle2 className="w-4 h-4 text-emerald-600 ml-auto" strokeWidth={1.8} />}
               </label>
             ))}
           </div>
@@ -127,10 +127,10 @@ export const ReviewPublishPanel: React.FC<ReviewPublishPanelProps> = ({
           <div className="pt-2 flex items-center justify-end">
             <button
               onClick={onCommitCheckpoint}
-              className="flex items-center gap-2 px-6 py-3 bg-[#0a0a0a] hover:bg-zinc-800 text-white text-[11px] tracking-[0.16em] uppercase font-medium transition cursor-pointer"
+              className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[11px] tracking-[0.16em] uppercase font-semibold transition cursor-pointer shadow-md shadow-blue-600/20"
             >
               {allChecked ? 'Publish Dashboard' : 'Commit Checkpoint'}
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
             </button>
           </div>
         </div>

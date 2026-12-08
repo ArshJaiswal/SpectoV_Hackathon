@@ -66,7 +66,7 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       y: 48,
       w: 320,
       h: 185,
-      accentColor: '#09090b',
+      accentColor: '#2563EB',
       config: {
         metric: 'MRR',
         aggregation: 'sum',
@@ -86,7 +86,7 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       y: 48,
       w: 380,
       h: 225,
-      accentColor: '#27272a',
+      accentColor: '#10B981',
       config: {
         metric: 'Net Retention',
         aggregation: 'avg',
@@ -106,7 +106,7 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       y: 268,
       w: 320,
       h: 230,
-      accentColor: '#52525b',
+      accentColor: '#F97316',
       config: {
         metric: 'Qualified ARR',
         aggregation: 'growth',
@@ -126,7 +126,7 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       y: 308,
       w: 380,
       h: 190,
-      accentColor: '#71717a',
+      accentColor: '#7C3AED',
       config: {
         metric: 'Regional ARR',
         aggregation: 'sum',

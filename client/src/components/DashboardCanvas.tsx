@@ -20,9 +20,12 @@ interface DashboardCanvasProps {
 }
 
 const THEME_SURFACE: Record<OperationalState['unsavedWork']['dashboardTheme'], string> = {
-  midnight: 'radial-gradient(circle at 20% 15%, rgba(0, 0, 0, 0.025), transparent 55%)',
-  emerald: 'radial-gradient(circle at 80% 20%, rgba(0, 0, 0, 0.02), transparent 50%)',
-  amber: 'radial-gradient(circle at 50% 85%, rgba(0, 0, 0, 0.025), transparent 55%)',
+  midnight:
+    'radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.08), transparent 48%), radial-gradient(circle at 82% 80%, rgba(124, 58, 237, 0.07), transparent 50%)',
+  emerald:
+    'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.09), transparent 48%), radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.07), transparent 50%)',
+  amber:
+    'radial-gradient(circle at 22% 20%, rgba(249, 115, 22, 0.09), transparent 48%), radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.07), transparent 50%)',
 };
 
 function formatMetricVal(val: number, unit: string): string {
@@ -156,27 +159,33 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
     const pctToTarget = w.config.targetValue
       ? Math.min(140, Math.round((liveVal / w.config.targetValue) * 100))
       : 100;
+    const color = w.accentColor || '#2563EB';
 
     if (w.type === 'kpi') {
       return (
         <div className="flex flex-col justify-between h-full pt-2">
           <div className="flex items-baseline justify-between gap-2">
-            <div className="font-serif-editorial text-4xl font-normal tracking-tight text-zinc-950">
+            <div className="font-serif-editorial text-4xl font-medium tracking-tight text-slate-900">
               {formatMetricVal(liveVal, w.config.unit)}
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2 py-0.5 bg-zinc-100 text-zinc-700">
+            <span
+              className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full"
+              style={{ backgroundColor: `${color}18`, color }}
+            >
               {pctToTarget}% GOAL
             </span>
           </div>
           <div className="space-y-2">
-            <div className="flex justify-between text-[10px] uppercase tracking-[0.12em] text-zinc-400">
+            <div className="flex justify-between text-[10px] uppercase tracking-[0.12em] text-slate-400">
               <span>Target {formatMetricVal(w.config.targetValue, w.config.unit)}</span>
-              <span>+{state.tempCalculations.whatIfGrowthPct}% growth</span>
+              <span className="font-semibold text-emerald-600">
+                +{state.tempCalculations.whatIfGrowthPct}% growth
+              </span>
             </div>
-            <div className="h-[2px] bg-zinc-200 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-zinc-950 transition-all duration-300"
-                style={{ width: `${Math.min(100, pctToTarget)}%` }}
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${Math.min(100, pctToTarget)}%`, backgroundColor: color }}
               />
             </div>
           </div>
@@ -196,28 +205,28 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
         `250,${y6}`,
       ].join(' ');
       const areaPts = `10,88 ${pts} 250,88`;
-      const gradId = `ed_grad_${w.id}`;
+      const gradId = `bright_grad_${w.id}`;
 
       return (
         <div className="flex flex-col justify-between h-full">
           <div className="flex items-baseline justify-between">
-            <span className="font-serif-editorial text-3xl font-normal text-zinc-950">
+            <span className="font-serif-editorial text-3xl font-medium text-slate-900">
               {formatMetricVal(liveVal, w.config.unit)}
             </span>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-400">6M Trend</span>
+            <span className="text-[10px] uppercase tracking-[0.14em] text-slate-400">6M Trend</span>
           </div>
           <svg viewBox="0 0 260 92" className="w-full h-24 overflow-visible">
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#09090b" stopOpacity="0.09" />
-                <stop offset="100%" stopColor="#09090b" stopOpacity="0.0" />
+                <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+                <stop offset="100%" stopColor={color} stopOpacity="0.0" />
               </linearGradient>
             </defs>
             <polygon points={areaPts} fill={`url(#${gradId})`} />
             <polyline
               fill="none"
-              stroke="#09090b"
-              strokeWidth="1.6"
+              stroke={color}
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={pts}
@@ -229,10 +238,10 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                   key={cx}
                   cx={cx}
                   cy={y}
-                  r="2.6"
+                  r="3.2"
                   fill="#ffffff"
-                  stroke="#09090b"
-                  strokeWidth="1.5"
+                  stroke={color}
+                  strokeWidth="2"
                 />
               );
             })}
@@ -243,32 +252,34 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
 
     if (w.type === 'funnel') {
       const stages = [
-        { label: 'MQL Leads', pct: 100 },
-        { label: 'Qualified', pct: 68 },
-        { label: 'Proposal', pct: 44 },
+        { label: 'MQL Leads', pct: 100, opacity: 1 },
+        { label: 'Qualified', pct: 68, opacity: 0.8 },
+        { label: 'Proposal', pct: 44, opacity: 0.6 },
         {
           label: 'Closed Won',
           pct: Math.min(38, Math.max(14, Math.round(18 + state.tempCalculations.whatIfGrowthPct * 0.5))),
+          opacity: 0.45,
         },
       ];
       return (
         <div className="space-y-2.5 pt-1">
-          <div className="font-serif-editorial text-3xl font-normal text-zinc-950">
+          <div className="font-serif-editorial text-3xl font-medium text-slate-900">
             {formatMetricVal(liveVal, w.config.unit)}
           </div>
           <div className="space-y-2">
-            {stages.map((st, idx) => (
+            {stages.map((st) => (
               <div key={st.label} className="space-y-1">
-                <div className="flex justify-between text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+                <div className="flex justify-between text-[10px] uppercase tracking-[0.12em] text-slate-500">
                   <span>{st.label}</span>
-                  <span className="font-mono text-zinc-900">{st.pct}%</span>
+                  <span className="font-mono text-slate-800 font-semibold">{st.pct}%</span>
                 </div>
-                <div className="h-[3px] bg-zinc-100 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                   <div
-                    className="h-full transition-all duration-300"
+                    className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${st.pct}%`,
-                      backgroundColor: idx === 0 ? '#09090b' : idx === 1 ? '#3f3f46' : idx === 2 ? '#71717a' : '#a1a1aa',
+                      backgroundColor: color,
+                      opacity: st.opacity,
                     }}
                   />
                 </div>
@@ -288,10 +299,10 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
     return (
       <div className="flex flex-col justify-between h-full">
         <div className="flex items-baseline justify-between">
-          <span className="font-serif-editorial text-3xl font-normal text-zinc-950">
+          <span className="font-serif-editorial text-3xl font-medium text-slate-900">
             {formatMetricVal(liveVal, w.config.unit)}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-slate-400">
             x{state.tempCalculations.whatIfBudgetMultiplier} budget
           </span>
         </div>
@@ -299,13 +310,13 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
           {bars.map((b, i) => (
             <div key={b.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
               <div
-                className="w-full transition-all duration-300"
+                className="w-full rounded-t-md transition-all duration-300"
                 style={{
                   height: `${b.val}%`,
-                  backgroundColor: i % 2 === 0 ? '#09090b' : '#a1a1aa',
+                  backgroundColor: i % 2 === 0 ? color : '#0EA5E9',
                 }}
               />
-              <span className="text-[10px] font-mono uppercase text-zinc-500">{b.label}</span>
+              <span className="text-[10px] font-mono uppercase text-slate-500">{b.label}</span>
             </div>
           ))}
         </div>
@@ -314,8 +325,8 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   };
 
   return (
-    <div className="flex-1 flex min-h-0 overflow-hidden relative bg-white">
-      {/* Crisp Editorial Canvas */}
+    <div className="flex-1 flex min-h-0 overflow-hidden relative bg-[#F5F7FB]">
+      {/* Bright Airy Canvas */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         <div
           ref={scrollContainerRef}
@@ -326,10 +337,10 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             }
             setSettingsOpen(false);
           }}
-          className="flex-1 overflow-auto relative bg-[#fcfcfb]"
+          className="flex-1 overflow-auto relative bg-[#F5F7FB]"
           style={{
-            backgroundImage: `${THEME_SURFACE[state.unsavedWork.dashboardTheme]}, radial-gradient(rgba(9, 9, 11, 0.06) 1px, transparent 1px)`,
-            backgroundSize: '100% 100%, 30px 30px',
+            backgroundImage: `${THEME_SURFACE[state.unsavedWork.dashboardTheme]}, radial-gradient(rgba(37, 99, 235, 0.14) 1px, transparent 1px)`,
+            backgroundSize: '100% 100%, 28px 28px',
           }}
         >
           <div
@@ -357,25 +368,28 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                     width: `${w.w}px`,
                     height: `${w.h}px`,
                   }}
-                  className={`absolute p-5 bg-white border select-none cursor-grab active:cursor-grabbing flex flex-col transition-all ${
+                  className={`absolute rounded-xl p-5 bg-white border select-none cursor-grab active:cursor-grabbing flex flex-col transition-all ${
                     isSelected
-                      ? 'border-zinc-950 shadow-xl z-10'
-                      : 'border-zinc-200 hover:border-zinc-400 shadow-xs'
+                      ? 'border-blue-600 ring-4 ring-blue-600/10 shadow-xl z-10'
+                      : 'border-slate-200/90 hover:border-blue-300 shadow-sm hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400 truncate">
+                      <div
+                        className="text-[10px] font-semibold uppercase tracking-[0.16em] truncate"
+                        style={{ color: w.accentColor || '#2563EB' }}
+                      >
                         {w.config.metric}
                         {w.dirty ? ` · ${w.updatedByDevice}` : ''}
                       </div>
-                      <div className="text-xs font-medium text-zinc-950 truncate mt-0.5">
+                      <div className="text-xs font-semibold text-slate-900 truncate mt-0.5">
                         {w.title}
                       </div>
                     </div>
                     {w.dirty && (
                       <span
-                        className="w-1.5 h-1.5 bg-zinc-950 shrink-0 mt-1 animate-pulse"
+                        className="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-1 animate-pulse"
                         title="Unsaved draft"
                       />
                     )}
@@ -388,28 +402,28 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
           </div>
         </div>
 
-        {/* Sharp Architectural Bottom Floating Dock */}
+        {/* Bright Floating Bottom Dock */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-2 py-1.5 bg-white/95 backdrop-blur-md border border-zinc-200 shadow-xl"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl"
         >
           <button
             onClick={onOpenWizard}
-            className="flex items-center gap-2 px-4 py-2 bg-[#0a0a0a] hover:bg-zinc-800 text-white text-[11px] font-medium tracking-[0.14em] uppercase transition cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition cursor-pointer shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <Plus className="w-3.5 h-3.5" strokeWidth={1.8} />
             <span>
               {state.partialActions.widgetWizard?.active
                 ? `Resume Wizard (${state.partialActions.widgetWizard.step}/3)`
                 : 'Add Widget'}
             </span>
-            <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+            <ArrowRight className="w-3 h-3" strokeWidth={1.8} />
           </button>
 
-          <div className="h-5 w-px bg-zinc-200" />
+          <div className="h-5 w-px bg-slate-200" />
 
           <div className="relative hidden sm:flex items-center">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5" strokeWidth={1.4} />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5" strokeWidth={1.5} />
             <input
               type="text"
               placeholder="Search..."
@@ -417,29 +431,29 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
               onChange={(e) =>
                 onMutate('navigation', 'navigation.searchQuery', e.target.value, 'Filtered widgets')
               }
-              className="w-32 focus:w-44 transition-all bg-zinc-50 border border-transparent focus:border-zinc-300 focus:bg-white pl-8 pr-2.5 py-1.5 text-xs text-zinc-900 outline-none placeholder:text-zinc-400"
+              className="w-32 focus:w-44 transition-all rounded-lg bg-slate-50 border border-transparent focus:border-blue-400 focus:bg-white pl-8 pr-2.5 py-1.5 text-xs text-slate-900 outline-none placeholder:text-slate-400"
             />
           </div>
 
           <div className="relative">
             <button
               onClick={() => setSettingsOpen((v) => !v)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] tracking-[0.12em] uppercase transition cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium tracking-[0.1em] uppercase transition cursor-pointer ${
                 settingsOpen
-                  ? 'bg-zinc-950 text-white'
-                  : 'text-zinc-700 hover:bg-zinc-100'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-700 hover:bg-blue-50 hover:text-blue-600'
               }`}
               title="Data source & canvas options"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.4} />
+              <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span className="hidden md:inline">Options</span>
             </button>
 
             {settingsOpen && (
-              <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-72 bg-white border border-zinc-200 shadow-2xl p-4 space-y-4">
+              <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-72 rounded-xl bg-white border border-slate-200 shadow-2xl p-4 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] font-medium text-zinc-500">
-                    <Database className="w-3.5 h-3.5" strokeWidth={1.4} />
+                  <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] font-semibold text-blue-600">
+                    <Database className="w-3.5 h-3.5" strokeWidth={1.5} />
                     Data Source
                   </label>
                   <select
@@ -452,7 +466,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         'Changed data source'
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 px-2.5 py-2 text-xs text-zinc-900 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs text-slate-900 outline-none"
                   >
                     <option value="snowflake_prod.revops_mart">snowflake_prod.revops_mart</option>
                     <option value="bigquery_growth.events">bigquery_growth.events</option>
@@ -461,7 +475,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-[0.16em] font-medium text-zinc-500 block">
+                  <label className="text-[10px] uppercase tracking-[0.16em] font-semibold text-slate-500 block">
                     Widget Filter
                   </label>
                   <select
@@ -474,7 +488,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         `Filtered category: ${e.target.value}`
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 px-2.5 py-2 text-xs text-zinc-900 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-2 text-xs text-slate-900 outline-none"
                   >
                     <option value="all">All Types</option>
                     <option value="kpi">KPI Cards</option>
@@ -485,29 +499,35 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] font-medium text-zinc-500">
-                    <Palette className="w-3.5 h-3.5" strokeWidth={1.4} />
-                    Surface Tone
+                  <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] font-semibold text-slate-500">
+                    <Palette className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    Canvas Glow
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {(['midnight', 'emerald', 'amber'] as const).map((t, i) => (
+                    {(
+                      [
+                        { id: 'midnight', label: 'Cobalt' },
+                        { id: 'emerald', label: 'Mint' },
+                        { id: 'amber', label: 'Coral' },
+                      ] as const
+                    ).map((t) => (
                       <button
-                        key={t}
+                        key={t.id}
                         onClick={() =>
                           onMutate(
                             'unsavedWork',
                             'unsavedWork.dashboardTheme',
-                            t,
-                            `Set canvas tone ${i + 1}`
+                            t.id,
+                            `Set canvas glow to ${t.label}`
                           )
                         }
-                        className={`py-1.5 text-[10px] tracking-[0.12em] uppercase border transition cursor-pointer ${
-                          state.unsavedWork.dashboardTheme === t
-                            ? 'bg-zinc-950 text-white border-zinc-950 font-medium'
-                            : 'bg-zinc-50 border-zinc-200 text-zinc-600 hover:text-zinc-950'
+                        className={`py-1.5 rounded-lg text-[10px] tracking-[0.1em] uppercase border transition cursor-pointer ${
+                          state.unsavedWork.dashboardTheme === t.id
+                            ? 'bg-blue-600 text-white border-blue-600 font-semibold'
+                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-blue-600'
                         }`}
                       >
-                        Tone {i + 1}
+                        {t.label}
                       </button>
                     ))}
                   </div>
@@ -516,7 +536,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             )}
           </div>
 
-          <div className="h-5 w-px bg-zinc-200" />
+          <div className="h-5 w-px bg-slate-200" />
 
           <div className="flex items-center gap-0.5">
             <button
@@ -528,17 +548,17 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                   'Zoomed out canvas'
                 )
               }
-              className="p-1.5 hover:bg-zinc-100 text-zinc-700 cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
               title="Zoom out"
             >
-              <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.4} />
+              <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
             <button
               onClick={() => {
                 onMutate('uiPosition', 'uiPosition.canvasZoom', 1, 'Reset zoom');
                 onMutate('uiPosition', 'uiPosition.canvasPan', { x: 0, y: 0 }, 'Reset pan');
               }}
-              className="font-mono text-[11px] text-zinc-700 hover:text-zinc-950 px-1.5 cursor-pointer"
+              className="font-mono text-[11px] text-slate-700 hover:text-blue-600 px-1.5 cursor-pointer"
               title="Reset zoom"
             >
               {Math.round(state.uiPosition.canvasZoom * 100)}%
@@ -552,24 +572,24 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                   'Zoomed in canvas'
                 )
               }
-              className="p-1.5 hover:bg-zinc-100 text-zinc-700 cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
               title="Zoom in"
             >
-              <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.4} />
+              <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Sharp Contextual Right Inspector */}
+      {/* Bright Contextual Right Inspector */}
       {selectedWidget && (
-        <aside className="w-76 border-l border-zinc-200 bg-white p-5 flex flex-col gap-5 overflow-y-auto shrink-0">
+        <aside className="w-76 border-l border-slate-200 bg-white p-5 flex flex-col gap-5 overflow-y-auto shrink-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              <div className="text-[10px] uppercase tracking-[0.16em] text-blue-600 font-semibold">
                 Edited on {selectedWidget.updatedByDevice}
               </div>
-              <div className="text-sm font-medium text-zinc-950 truncate mt-0.5">
+              <div className="text-sm font-semibold text-slate-900 truncate mt-0.5">
                 {selectedWidget.title}
               </div>
             </div>
@@ -577,13 +597,13 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
               onClick={() =>
                 onMutate('selection', 'selection.selectedWidgetId', null, 'Closed inspector')
               }
-              className="p-1 hover:bg-zinc-100 text-zinc-400 hover:text-zinc-950 cursor-pointer"
+              className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-900 cursor-pointer"
             >
-              <X className="w-4 h-4" strokeWidth={1.4} />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
 
-          <div className="grid grid-cols-3 border-b border-zinc-200">
+          <div className="grid grid-cols-3 border-b border-slate-200">
             {(['properties', 'data', 'style'] as const).map((tab) => (
               <button
                 key={tab}
@@ -597,8 +617,8 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                 }
                 className={`py-2 text-[10px] tracking-[0.16em] uppercase transition cursor-pointer border-b-2 ${
                   state.selection.inspectorTab === tab
-                    ? 'border-zinc-950 text-zinc-950 font-medium'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-800'
+                    ? 'border-blue-600 text-blue-600 font-semibold'
+                    : 'border-transparent text-slate-400 hover:text-slate-800'
                 }`}
               >
                 {tab}
@@ -610,7 +630,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             {state.selection.inspectorTab === 'properties' && (
               <>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                     Title
                   </label>
                   <input
@@ -632,12 +652,12 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         `Renamed widget to "${e.target.value}"`
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white px-3 py-2 text-xs text-zinc-950 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white px-3 py-2 text-xs text-slate-900 outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                    <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                       X
                     </label>
                     <input
@@ -651,11 +671,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                           'Adjusted widget X'
                         )
                       }
-                      className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
+                      className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                    <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                       Y
                     </label>
                     <input
@@ -669,13 +689,13 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                           'Adjusted widget Y'
                         )
                       }
-                      className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
+                      className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                    <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                       Width
                     </label>
                     <input
@@ -691,11 +711,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                           'Resized widget width'
                         )
                       }
-                      className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
+                      className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                    <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                       Height
                     </label>
                     <input
@@ -711,7 +731,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                           'Resized widget height'
                         )
                       }
-                      className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
+                      className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                     />
                   </div>
                 </div>
@@ -721,7 +741,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             {state.selection.inspectorTab === 'data' && (
               <>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                     Metric
                   </label>
                   <input
@@ -735,11 +755,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         'Updated widget metric'
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-950 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                     Target Goal ({selectedWidget.config.unit})
                   </label>
                   <input
@@ -753,11 +773,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         `Updated ${selectedWidget.title} target`
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-950 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                     Formula
                   </label>
                   <textarea
@@ -771,7 +791,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         `Updated formula for ${selectedWidget.title}`
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white p-2.5 text-xs font-mono text-zinc-900 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white p-2.5 text-xs font-mono text-slate-900 outline-none"
                   />
                 </div>
               </>
@@ -780,11 +800,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
             {state.selection.inspectorTab === 'style' && (
               <>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-2">
-                    Ink Shade
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-2">
+                    Accent Color
                   </label>
                   <div className="flex items-center gap-2.5">
-                    {['#09090b', '#27272a', '#52525b', '#71717a', '#a1a1aa'].map((c) => (
+                    {['#2563EB', '#10B981', '#F97316', '#7C3AED', '#0EA5E9'].map((c) => (
                       <button
                         key={c}
                         onClick={() =>
@@ -792,13 +812,13 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                             'unsavedWork',
                             `unsavedWork.widgets.${selectedWidget.id}.accentColor`,
                             c,
-                            'Changed widget shade'
+                            'Changed widget accent color'
                           )
                         }
-                        className={`w-6 h-6 border cursor-pointer transition ${
+                        className={`w-7 h-7 rounded-full border-2 cursor-pointer transition ${
                           selectedWidget.accentColor === c
-                            ? 'border-zinc-950 scale-110 ring-1 ring-zinc-950'
-                            : 'border-zinc-300 opacity-80 hover:opacity-100'
+                            ? 'border-slate-900 scale-110 ring-2 ring-blue-200'
+                            : 'border-white opacity-85 hover:opacity-100 shadow-sm'
                         }`}
                         style={{ backgroundColor: c }}
                       />
@@ -806,7 +826,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-500 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-slate-500 mb-1.5">
                     Chart Type
                   </label>
                   <select
@@ -819,7 +839,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                         'Changed widget chart type'
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
+                    className="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none"
                   >
                     <option value="kpi">KPI Card</option>
                     <option value="line_chart">Line Chart</option>
