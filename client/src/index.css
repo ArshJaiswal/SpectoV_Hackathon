@@ -6,29 +6,31 @@
     background-color: #ffffff;
     color: #09090b;
   }
+  .font-serif-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(9, 9, 11, 0.16);
-  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(9, 9, 11, 0.3);
+  background: rgba(9, 9, 11, 0.35);
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(9, 9, 11, 0.25);
+    box-shadow: 0 0 0 0 rgba(9, 9, 11, 0.22);
   }
   70% {
     box-shadow: 0 0 0 10px rgba(9, 9, 11, 0);

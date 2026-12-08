@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calculator, FileText, Plus, Sliders, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, Plus, Sliders, Sparkles } from 'lucide-react';
 import { evaluateFormula } from '@shared/stateEngine';
 import { DraftFormula, OperationalState, StateCategory } from '@shared/types';
 
@@ -31,36 +31,39 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#fafafa]">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex-1 overflow-y-auto p-6 lg:p-10 bg-[#fcfcfb]">
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-950 flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-zinc-950" />
-              Temporary Calculations &amp; What-If Sandbox
+            <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1.5">
+              Stage 03 · Live Sandbox
+            </div>
+            <h2 className="font-serif-editorial text-4xl font-normal text-zinc-950 leading-tight">
+              Calculate what <span className="italic">matters.</span>
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Uncommitted scenario sliders, live formula drafts, and analyst notes — synced across devices without mutating saved data.
+            <p className="text-xs text-zinc-500 mt-2 max-w-xl">
+              Uncommitted scenario sliders, live formula drafts, and analyst notes — synced across devices without mutating saved production schemas.
             </p>
           </div>
           <button
             onClick={addDraftFormula}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer transition shadow-sm"
+            className="flex items-center gap-2 px-5 py-3 bg-[#0a0a0a] hover:bg-zinc-800 text-white text-[11px] font-medium tracking-[0.16em] uppercase cursor-pointer transition"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
             New Formula
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* What-If Sliders */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-2.5">
+        {/* Sliders */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-5 bg-white border border-zinc-200 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-700 font-medium flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-zinc-400" />
+              <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5" strokeWidth={1.4} />
                 Projected Growth
               </span>
-              <span className="font-mono font-bold text-zinc-950">+{whatIfGrowthPct}%</span>
+              <span className="font-serif-editorial text-2xl text-zinc-950">+{whatIfGrowthPct}%</span>
             </div>
             <input
               type="range"
@@ -81,13 +84,13 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
             <div className="text-[11px] text-zinc-400">Feeds live MRR &amp; Funnel projections</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-2.5">
+          <div className="p-5 bg-white border border-zinc-200 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-700 font-medium flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-zinc-400" />
+              <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5" strokeWidth={1.4} />
                 Monthly Churn
               </span>
-              <span className="font-mono font-bold text-zinc-950">{whatIfChurnPct}%</span>
+              <span className="font-serif-editorial text-2xl text-zinc-950">{whatIfChurnPct}%</span>
             </div>
             <input
               type="range"
@@ -108,13 +111,13 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
             <div className="text-[11px] text-zinc-400">Updates Retention &amp; LTV curves</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-2.5">
+          <div className="p-5 bg-white border border-zinc-200 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-700 font-medium flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-zinc-400" />
+              <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5" strokeWidth={1.4} />
                 Budget Multiplier
               </span>
-              <span className="font-mono font-bold text-zinc-950">x{whatIfBudgetMultiplier}</span>
+              <span className="font-serif-editorial text-2xl text-zinc-950">x{whatIfBudgetMultiplier}</span>
             </div>
             <input
               type="range"
@@ -137,13 +140,13 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
         </div>
 
         {/* Draft Formulas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {Object.values(draftFormulas).map((f) => {
             const evalResult = evaluateFormula(f.expression, state);
             return (
               <div
                 key={f.id}
-                className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-3"
+                className="p-5 bg-white border border-zinc-200 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <input
@@ -157,17 +160,19 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
                         `Renamed formula to "${e.target.value}"`
                       )
                     }
-                    className="bg-transparent border-b border-transparent focus:border-zinc-950 text-sm font-semibold text-zinc-950 outline-none flex-1"
+                    className="bg-transparent border-b border-transparent focus:border-zinc-950 text-sm font-medium text-zinc-950 outline-none flex-1"
                   />
                   {f.dirty && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
+                    <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] bg-zinc-100 text-zinc-700 border border-zinc-200">
                       Draft
                     </span>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-zinc-500 mb-1">Expression</label>
+                  <label className="block text-[10px] uppercase tracking-[0.14em] text-zinc-400 mb-1.5">
+                    Expression
+                  </label>
                   <input
                     type="text"
                     value={f.expression}
@@ -179,7 +184,7 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
                         `Edited formula "${f.name}"`
                       )
                     }
-                    className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white rounded-xl px-3 py-2 text-xs font-mono text-zinc-900 outline-none"
+                    className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white px-3 py-2 text-xs font-mono text-zinc-900 outline-none"
                   />
                 </div>
 
@@ -188,8 +193,8 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
                     Vars: <code>growth</code>, <code>churn</code>, <code>budget</code>, <code>mrr</code>
                   </div>
                   {evalResult.ok ? (
-                    <div className="flex items-center gap-1.5 text-sm font-bold text-zinc-950 font-mono">
-                      <Sparkles className="w-3.5 h-3.5 text-zinc-500" />
+                    <div className="flex items-center gap-1.5 font-serif-editorial text-2xl text-zinc-950">
+                      <Sparkles className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.4} />
                       {f.unit === '$' ? `$${evalResult.value.toLocaleString()}` : `${evalResult.value}${f.unit}`}
                     </div>
                   ) : (
@@ -202,9 +207,9 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
         </div>
 
         {/* Analyst Scratchpad */}
-        <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
-            <FileText className="w-4 h-4 text-zinc-500" />
+        <div className="p-5 bg-white border border-zinc-200 space-y-2.5">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] font-medium text-zinc-500">
+            <FileText className="w-3.5 h-3.5" strokeWidth={1.4} />
             Analyst Scratchpad
           </div>
           <textarea
@@ -219,7 +224,7 @@ export const CalculationsLab: React.FC<CalculationsLabProps> = ({ state, onMutat
               )
             }
             placeholder="Write temporary assumptions, formula notes, or review reminders..."
-            className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white rounded-xl p-3 text-xs text-zinc-900 outline-none placeholder:text-zinc-400"
+            className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white p-3 text-xs text-zinc-900 outline-none placeholder:text-zinc-400"
           />
         </div>
       </div>

@@ -47,33 +47,35 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#fafafa]">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex-1 overflow-y-auto p-6 lg:p-10 bg-[#fcfcfb]">
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-950 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-zinc-950" />
-              Permissions &amp; Access Context
+            <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-1.5">
+              Stage 04 · Security Context
+            </div>
+            <h2 className="font-serif-editorial text-4xl font-normal text-zinc-950 leading-tight">
+              Access on your <span className="italic">terms.</span>
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-2">
               Unpublished access changes and staged collaborator invites persist across offline sessions and device switches.
             </p>
           </div>
           {state.permissions.draftChangesCount > 0 && (
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-zinc-950 text-white">
-              {state.permissions.draftChangesCount} pending edit
+            <span className="px-3 py-1.5 text-[10px] tracking-[0.16em] uppercase font-medium bg-[#0a0a0a] text-white">
+              {state.permissions.draftChangesCount} Pending Edit
               {state.permissions.draftChangesCount > 1 ? 's' : ''}
             </span>
           )}
         </div>
 
         {/* Share Scope */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { key: 'private', label: 'Private Draft', desc: 'Only you', icon: Lock },
             { key: 'team', label: 'RevOps Team', desc: 'Workspace members', icon: Users },
             { key: 'organization', label: 'Organization', desc: 'All SpectoV SSO', icon: Shield },
-            { key: 'public_link', label: 'Public Read Link', desc: 'Signed URL token', icon: Globe },
+            { key: 'public_link', label: 'Public Link', desc: 'Signed URL token', icon: Globe },
           ].map((opt) => {
             const Icon = opt.icon;
             const active = state.permissions.shareScope === opt.key;
@@ -88,15 +90,18 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
                     `Changed share scope to ${opt.label}`
                   )
                 }
-                className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+                className={`p-5 border text-left transition cursor-pointer ${
                   active
-                    ? 'bg-zinc-950 text-white border-zinc-950 shadow-md'
-                    : 'bg-white border-zinc-200 text-zinc-800 hover:border-zinc-400 shadow-sm'
+                    ? 'bg-[#0a0a0a] text-white border-[#0a0a0a]'
+                    : 'bg-white border-zinc-200 text-zinc-900 hover:border-zinc-950'
                 }`}
               >
-                <Icon className={`w-4 h-4 mb-2 ${active ? 'text-white' : 'text-zinc-500'}`} />
-                <div className="text-xs font-semibold">{opt.label}</div>
-                <div className={`text-[11px] ${active ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                <Icon
+                  strokeWidth={1.4}
+                  className={`w-4 h-4 mb-3 ${active ? 'text-white' : 'text-zinc-500'}`}
+                />
+                <div className="text-xs font-medium tracking-wide">{opt.label}</div>
+                <div className={`text-[11px] mt-0.5 ${active ? 'text-zinc-400' : 'text-zinc-400'}`}>
                   {opt.desc}
                 </div>
               </button>
@@ -105,17 +110,17 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
         </div>
 
         {/* Role Matrix */}
-        <div className="rounded-2xl bg-white border border-zinc-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-zinc-200 text-xs font-semibold text-zinc-950">
+        <div className="bg-white border border-zinc-200 overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-zinc-200 text-[10px] uppercase tracking-[0.18em] font-medium text-zinc-500">
             Role Capability Matrix
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10px] border-b border-zinc-200">
+              <thead className="bg-zinc-50 text-zinc-400 uppercase text-[10px] tracking-[0.16em] border-b border-zinc-200">
                 <tr>
-                  <th className="px-5 py-3">Capability</th>
+                  <th className="px-5 py-3 font-medium">Capability</th>
                   {ROLE_ORDER.map((r) => (
-                    <th key={r} className="px-5 py-3 text-center capitalize">
+                    <th key={r} className="px-5 py-3 text-center font-medium">
                       {r}
                     </th>
                   ))}
@@ -124,11 +129,11 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
               <tbody className="divide-y divide-zinc-100">
                 {FLAG_LABELS.map((f) => (
                   <tr key={f.key} className="hover:bg-zinc-50/70">
-                    <td className="px-5 py-3 text-zinc-800 font-medium">{f.label}</td>
+                    <td className="px-5 py-3.5 text-zinc-800">{f.label}</td>
                     {ROLE_ORDER.map((role) => {
                       const checked = state.permissions.roles[role][f.key];
                       return (
-                        <td key={role} className="px-5 py-3 text-center">
+                        <td key={role} className="px-5 py-3.5 text-center">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -140,7 +145,7 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
                                 `Toggled ${f.label} for ${role}`
                               )
                             }
-                            className="rounded border-zinc-300 bg-white accent-zinc-950 cursor-pointer"
+                            className="border-zinc-300 bg-white accent-zinc-950 cursor-pointer"
                           />
                         </td>
                       );
@@ -153,10 +158,10 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
         </div>
 
         {/* Pending Invites */}
-        <div className="p-5 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-3">
-          <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
-            <UserPlus className="w-4 h-4 text-zinc-500" />
-            Staged Stakeholder Invites
+        <div className="p-5 bg-white border border-zinc-200 space-y-4">
+          <div className="text-[10px] uppercase tracking-[0.18em] font-medium text-zinc-500 flex items-center gap-2">
+            <UserPlus className="w-3.5 h-3.5" strokeWidth={1.4} />
+            Staged Collaborator Invites
           </div>
 
           <form onSubmit={addInvite} className="flex flex-wrap gap-2">
@@ -165,12 +170,12 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
               placeholder="colleague@company.com"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              className="flex-1 min-w-52 bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white rounded-xl px-3 py-2 text-xs text-zinc-950 outline-none placeholder:text-zinc-400"
+              className="flex-1 min-w-52 bg-zinc-50 border border-zinc-200 focus:border-zinc-950 focus:bg-white px-3.5 py-2 text-xs text-zinc-950 outline-none placeholder:text-zinc-400"
             />
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as RoleKey)}
-              className="bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 outline-none"
+              className="bg-zinc-50 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 outline-none"
             >
               {ROLE_ORDER.map((r) => (
                 <option key={r} value={r}>
@@ -180,7 +185,7 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
             </select>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer transition"
+              className="px-5 py-2 bg-[#0a0a0a] hover:bg-zinc-800 text-white text-[11px] tracking-[0.14em] uppercase font-medium cursor-pointer transition"
             >
               Stage Invite
             </button>
@@ -190,14 +195,14 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
             {state.permissions.pendingInvites.map((inv) => (
               <div
                 key={inv.id}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs"
+                className="flex items-center justify-between px-4 py-2.5 bg-zinc-50 border border-zinc-200 text-xs"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <span className="text-zinc-900 font-medium">{inv.email}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white text-zinc-700 border border-zinc-200 capitalize text-[10px]">
+                  <span className="px-2 py-0.5 bg-white text-zinc-700 border border-zinc-200 uppercase text-[10px] tracking-[0.12em]">
                     {inv.role}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-zinc-950 text-white text-[10px]">
+                  <span className="px-2 py-0.5 bg-zinc-950 text-white uppercase text-[10px] tracking-[0.12em]">
                     {inv.status}
                   </span>
                 </div>
@@ -205,7 +210,7 @@ export const PermissionsPanel: React.FC<PermissionsPanelProps> = ({ state, onMut
                   onClick={() => removeInvite(inv.id)}
                   className="p-1 text-zinc-400 hover:text-zinc-950 cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.4} />
                 </button>
               </div>
             ))}

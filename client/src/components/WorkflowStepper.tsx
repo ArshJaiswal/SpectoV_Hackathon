@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Calculator,
-  Check,
-  ChevronDown,
-  ClipboardCheck,
-  Database,
-  LayoutDashboard,
-  Shield,
-} from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { getWorkflowCompletionPct } from '@shared/stateEngine';
 import { OperationalState, WorkflowStage } from '@shared/types';
 
@@ -17,20 +9,12 @@ interface WorkflowStepperProps {
   onToggleStageItem: (stageNum: 1 | 2 | 3 | 4 | 5, itemKey: string) => void;
 }
 
-const STAGE_ICONS: Record<number, React.FC<{ className?: string }>> = {
-  1: Database,
-  2: LayoutDashboard,
-  3: Calculator,
-  4: Shield,
-  5: ClipboardCheck,
-};
-
 const SHORT_TITLES: Record<number, string> = {
-  1: 'Data Source',
-  2: 'Canvas',
-  3: 'Calculations',
-  4: 'Permissions',
-  5: 'Publish',
+  1: 'DATA SOURCE',
+  2: 'CANVAS',
+  3: 'CALCULATIONS',
+  4: 'PERMISSIONS',
+  5: 'PUBLISH',
 };
 
 const ITEM_LABELS: Record<string, string> = {
@@ -61,35 +45,26 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
   const currentStage = state.workflow.currentStage;
 
   return (
-    <div className="h-12 border-b border-zinc-200 bg-white px-4 lg:px-8 flex items-center justify-between gap-4 shrink-0 relative z-20">
-      {/* Light Editorial 5-Stage Pill Bar */}
-      <div className="flex items-center gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200/80 overflow-x-auto">
+    <div className="h-11 border-b border-zinc-200 bg-white px-4 lg:px-10 flex items-center justify-between gap-4 shrink-0 relative z-20">
+      {/* Editorial Uppercase Navigation Links */}
+      <nav className="flex items-center gap-5 sm:gap-7 overflow-x-auto h-full">
         {state.workflow.stages.map((st) => {
           const isActive = st.stage === currentStage;
           const isDone = st.completedItems.length === st.totalItems.length;
-          const Icon = STAGE_ICONS[st.stage] || LayoutDashboard;
 
           return (
-            <div key={st.stage} className="relative flex items-center">
+            <div key={st.stage} className="relative flex items-center h-full">
               <button
                 onClick={() => onSelectStage(st)}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                className={`h-full flex items-center gap-1.5 text-[11px] tracking-[0.16em] uppercase transition cursor-pointer border-b-2 ${
                   isActive
-                    ? 'bg-zinc-950 text-white font-semibold shadow-sm'
+                    ? 'border-zinc-950 text-zinc-950 font-medium'
                     : isDone
-                    ? 'text-zinc-900 hover:bg-zinc-200/70'
-                    : 'text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/60'
+                    ? 'border-transparent text-zinc-700 hover:text-zinc-950'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-900'
                 }`}
               >
-                {isDone && !isActive ? (
-                  <Check className="w-3.5 h-3.5 text-zinc-950" />
-                ) : (
-                  <Icon className="w-3.5 h-3.5" />
-                )}
-                <span className="whitespace-nowrap">
-                  <span className="opacity-55 mr-1">{st.stage}.</span>
-                  {SHORT_TITLES[st.stage]}
-                </span>
+                <span className="whitespace-nowrap">{SHORT_TITLES[st.stage]}</span>
               </button>
 
               <button
@@ -97,13 +72,10 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
                   setExpandedStage((prev) => (prev === st.stage ? null : st.stage))
                 }
                 title="Stage checklist"
-                className={`p-1 rounded-full transition cursor-pointer ${
-                  isActive
-                    ? 'text-zinc-300 hover:text-white'
-                    : 'text-zinc-400 hover:text-zinc-800'
-                }`}
+                className="ml-1 p-1 text-zinc-400 hover:text-zinc-950 cursor-pointer"
               >
                 <ChevronDown
+                  strokeWidth={1.4}
                   className={`w-3 h-3 transition-transform ${
                     expandedStage === st.stage ? 'rotate-180' : ''
                   }`}
@@ -113,22 +85,25 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
               {expandedStage === st.stage && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setExpandedStage(null)} />
-                  <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-white border border-zinc-200 shadow-2xl p-3.5 z-50">
+                  <div className="absolute left-0 top-full mt-0.5 w-64 bg-white border border-zinc-200 shadow-2xl p-4 z-50">
+                    <div className="text-[10px] tracking-[0.18em] uppercase text-zinc-400 mb-0.5">
+                      Stage 0{st.stage}
+                    </div>
                     <div className="text-xs font-semibold text-zinc-950">{st.title}</div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5 mb-2.5">{st.subtitle}</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5 mb-3">{st.subtitle}</div>
                     <div className="space-y-1.5">
                       {st.totalItems.map((itemKey) => {
                         const checked = st.completedItems.includes(itemKey);
                         return (
                           <label
                             key={itemKey}
-                            className="flex items-center gap-2 text-xs text-zinc-800 cursor-pointer hover:bg-zinc-100 px-2 py-1.5 rounded-lg"
+                            className="flex items-center gap-2 text-xs text-zinc-800 cursor-pointer hover:bg-zinc-50 px-2 py-1.5"
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={() => onToggleStageItem(st.stage, itemKey)}
-                              className="rounded border-zinc-300 bg-white accent-zinc-950"
+                              className="border-zinc-300 bg-white accent-zinc-950"
                             />
                             <span className={checked ? 'line-through text-zinc-400' : ''}>
                               {ITEM_LABELS[itemKey] || itemKey}
@@ -143,16 +118,16 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
             </div>
           );
         })}
-      </div>
+      </nav>
 
-      {/* Progress Bar */}
-      <div className="hidden md:flex items-center gap-2.5 shrink-0">
-        <span className="text-[11px] text-zinc-500 font-medium">
-          Progress <span className="text-zinc-950 font-mono font-semibold ml-1">{completionPct}%</span>
+      {/* Minimalist Progress Indicator */}
+      <div className="hidden md:flex items-center gap-3 shrink-0">
+        <span className="text-[10px] tracking-[0.16em] uppercase text-zinc-400">
+          Completion <span className="text-zinc-950 font-mono ml-1">{completionPct}%</span>
         </span>
-        <div className="w-24 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+        <div className="w-20 h-[2px] bg-zinc-200 overflow-hidden">
           <div
-            className="h-full rounded-full bg-zinc-950 transition-all duration-300"
+            className="h-full bg-zinc-950 transition-all duration-300"
             style={{ width: `${completionPct}%` }}
           />
         </div>
