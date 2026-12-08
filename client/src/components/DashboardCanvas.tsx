@@ -262,11 +262,11 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
         },
       ];
       return (
-        <div className="space-y-2.5 pt-1">
+        <div className="flex flex-col justify-between h-full pt-1">
           <div className="font-serif-editorial text-3xl font-medium text-slate-900">
             {formatMetricVal(liveVal, w.config.unit)}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5 pb-0.5">
             {stages.map((st) => (
               <div key={st.label} className="space-y-1">
                 <div className="flex justify-between text-[10px] uppercase tracking-[0.12em] text-slate-500">
@@ -368,7 +368,7 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                     width: `${w.w}px`,
                     height: `${w.h}px`,
                   }}
-                  className={`absolute rounded-xl p-5 bg-white border select-none cursor-grab active:cursor-grabbing flex flex-col transition-all ${
+                  className={`absolute rounded-xl p-5 bg-white border select-none cursor-grab active:cursor-grabbing flex flex-col overflow-hidden transition-all ${
                     isSelected
                       ? 'border-blue-600 ring-4 ring-blue-600/10 shadow-xl z-10'
                       : 'border-slate-200/90 hover:border-blue-300 shadow-sm hover:shadow-md'

@@ -5,6 +5,7 @@ import {
   generateHandoffCode,
   mergeClocks,
   shouldFlagConflict,
+  upgradeCleanSeedLayout,
 } from '../../../shared/stateEngine';
 import {
   ConflictRecord,
@@ -82,7 +83,7 @@ class SessionStore {
         const loaded: ActiveSession = {
           sessionId: doc.sessionId,
           handoffCode: doc.handoffCode,
-          state: doc.state as OperationalState,
+          state: upgradeCleanSeedLayout(doc.state as OperationalState),
           vectorClock: (doc.vectorClock as VectorClock) || {},
           serverSeq: doc.serverSeq || 0,
           ops,

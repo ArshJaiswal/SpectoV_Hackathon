@@ -9,6 +9,7 @@ import {
   incrementClock,
   mergeClocks,
   shouldFlagConflict,
+  upgradeCleanSeedLayout,
 } from '@shared/stateEngine';
 import {
   ConflictRecord,
@@ -158,7 +159,7 @@ export class StateSyncClient {
     }
 
     if (localRecord) {
-      this.state = localRecord.state;
+      this.state = upgradeCleanSeedLayout(localRecord.state);
       this.vectorClock = localRecord.vectorClock;
       this.lastAckSeq = localRecord.lastAckSeq;
 
@@ -194,7 +195,7 @@ export class StateSyncClient {
         if (res.ok) {
           const data = await res.json();
           if (data.snapshot) {
-            this.state = data.snapshot.state;
+            this.state = upgradeCleanSeedLayout(data.snapshot.state);
             this.vectorClock = data.snapshot.vectorClock || {};
             this.lastAckSeq = data.snapshot.serverSeq || 0;
             this.mongoConnected = data.mongoConnected ?? true;
@@ -370,7 +371,7 @@ export class StateSyncClient {
       if (snapshot.opCount > 0 && this.lastAckSeq === 0 && this.outboxOps.length === 0) {
         // Fresh device joining an active session: hydrate full remote operational state!
         const prevDevice = snapshot.state.lastDeviceLabel;
-        this.state = snapshot.state;
+        this.state = upgradeCleanSeedLayout(snapshot.state);
         this.vectorClock = mergeClocks(this.vectorClock, snapshot.vectorClock);
         this.lastAckSeq = snapshot.serverSeq;
         this.devices = snapshot.devices;

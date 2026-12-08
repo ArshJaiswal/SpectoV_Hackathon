@@ -62,10 +62,10 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       id: 'w_mrr',
       title: 'Net Monthly Recurring Revenue',
       type: 'kpi',
-      x: 56,
-      y: 48,
-      w: 320,
-      h: 185,
+      x: 64,
+      y: 40,
+      w: 360,
+      h: 200,
       accentColor: '#2563EB',
       config: {
         metric: 'MRR',
@@ -82,10 +82,10 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       id: 'w_churn',
       title: 'Cohort Retention & Churn',
       type: 'line_chart',
-      x: 416,
-      y: 48,
-      w: 380,
-      h: 225,
+      x: 456,
+      y: 40,
+      w: 420,
+      h: 240,
       accentColor: '#10B981',
       config: {
         metric: 'Net Retention',
@@ -102,10 +102,10 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       id: 'w_pipeline',
       title: 'Enterprise Conversion Funnel',
       type: 'funnel',
-      x: 56,
-      y: 268,
-      w: 320,
-      h: 230,
+      x: 64,
+      y: 272,
+      w: 360,
+      h: 268,
       accentColor: '#F97316',
       config: {
         metric: 'Qualified ARR',
@@ -122,10 +122,10 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       id: 'w_regions',
       title: 'ARR Velocity by Region',
       type: 'bar_chart',
-      x: 416,
-      y: 308,
-      w: 380,
-      h: 190,
+      x: 456,
+      y: 312,
+      w: 420,
+      h: 228,
       accentColor: '#7C3AED',
       config: {
         metric: 'Regional ARR',
@@ -137,6 +137,59 @@ export function createInitialWidgets(deviceLabel: string): Record<string, Dashbo
       dirty: false,
       updatedAt: now,
       updatedByDevice: deviceLabel,
+    },
+  };
+}
+
+const DEFAULT_WIDGET_STYLES: Record<string, { accentColor: string; minW: number; minH: number; x: number; y: number }> = {
+  w_mrr: { accentColor: '#2563EB', minW: 360, minH: 200, x: 64, y: 40 },
+  w_churn: { accentColor: '#10B981', minW: 420, minH: 240, x: 456, y: 40 },
+  w_pipeline: { accentColor: '#F97316', minW: 360, minH: 268, x: 64, y: 272 },
+  w_regions: { accentColor: '#7C3AED', minW: 420, minH: 228, x: 456, y: 312 },
+};
+
+const LEGACY_SEED_COLORS = new Set([
+  '#09090b',
+  '#27272a',
+  '#52525b',
+  '#71717a',
+  '#a1a1aa',
+  '#d4d4d8',
+  '#e4e4e7',
+  '#ffffff',
+  '#6366f1',
+  '#f59e0b',
+  '#ec4899',
+]);
+
+export function upgradeCleanSeedLayout(state: OperationalState): OperationalState {
+  let changed = false;
+  const nextWidgets: Record<string, DashboardWidget> = { ...state.unsavedWork.widgets };
+  for (const [id, spec] of Object.entries(DEFAULT_WIDGET_STYLES)) {
+    const w = nextWidgets[id];
+    if (!w) continue;
+    const isLegacyColor = LEGACY_SEED_COLORS.has(w.accentColor.toLowerCase());
+    if (!w.dirty && isLegacyColor) {
+      nextWidgets[id] = {
+        ...w,
+        x: spec.x,
+        y: spec.y,
+        w: Math.max(w.w, spec.minW),
+        h: Math.max(w.h, spec.minH),
+        accentColor: spec.accentColor,
+      };
+      changed = true;
+    } else if (w.h < spec.minH && id === 'w_pipeline') {
+      nextWidgets[id] = { ...w, h: spec.minH };
+      changed = true;
+    }
+  }
+  if (!changed) return state;
+  return {
+    ...state,
+    unsavedWork: {
+      ...state.unsavedWork,
+      widgets: nextWidgets,
     },
   };
 }
