@@ -70,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       return (
         <button
           onClick={onOpenConflictModal}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25 transition animate-pulse cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-950 text-white hover:bg-zinc-800 transition cursor-pointer"
         >
           <AlertTriangle className="w-3.5 h-3.5" />
           {unresolvedConflicts} Conflict
@@ -79,61 +79,61 @@ export const TopBar: React.FC<TopBarProps> = ({
     }
     if (snap.syncStatus === 'offline') {
       return (
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/35">
-          <CloudOff className="w-3.5 h-3.5" />
-          Offline · {snap.outboxCount} queued
+        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-900 border border-zinc-300">
+          <CloudOff className="w-3.5 h-3.5 text-zinc-600" />
+          Offline · {snap.outboxCount}
         </span>
       );
     }
     if (snap.syncStatus === 'reconnecting' || snap.syncStatus === 'syncing') {
       return (
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/35">
+        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           Syncing
         </span>
       );
     }
     return (
-      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-        <CheckCircle2 className="w-3.5 h-3.5" />
+      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-50 text-zinc-700 border border-zinc-200">
+        <CheckCircle2 className="w-3.5 h-3.5 text-zinc-950" />
         Synced
       </span>
     );
   };
 
   return (
-    <header className="h-14 border-b border-white/[0.07] bg-[#090d18]/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
+    <header className="h-15 border-b border-zinc-200 bg-white px-4 lg:px-8 flex items-center justify-between gap-4 shrink-0 z-30">
       {/* Left: Brand & Editable Workspace Title */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-          <Zap className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-lg bg-zinc-950 text-white flex items-center justify-center shrink-0">
+          <Zap className="w-4 h-4 fill-white" />
         </div>
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-sm font-bold tracking-tight text-white hidden sm:inline">
+          <span className="text-sm font-semibold tracking-tight text-zinc-950 hidden sm:inline">
             StateSync
           </span>
-          <span className="text-slate-700 hidden sm:inline">/</span>
+          <span className="text-zinc-300 hidden sm:inline">/</span>
           <input
             type="text"
             value={snap.state.unsavedWork.dashboardTitle}
             onChange={(e) => onTitleChange(e.target.value)}
             aria-label="Dashboard title"
-            className="bg-transparent hover:bg-white/[0.04] focus:bg-white/[0.06] border border-transparent focus:border-indigo-500/60 rounded-lg px-2.5 py-1 text-sm font-medium text-slate-100 outline-none w-44 sm:w-64 truncate transition"
+            className="bg-transparent hover:bg-zinc-100 focus:bg-zinc-50 border border-transparent focus:border-zinc-300 rounded-lg px-2.5 py-1 text-sm font-medium text-zinc-950 outline-none w-44 sm:w-64 truncate transition"
           />
           {dirtyCount > 0 && (
             <span
-              className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200"
               title={`${dirtyCount} unsaved change(s)`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              Unsaved
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 animate-pulse" />
+              Draft
             </span>
           )}
         </div>
       </div>
 
-      {/* Right: Essential Actions + Demo Lab Menu */}
+      {/* Right: Clean Light Controls */}
       <div className="flex items-center gap-2 shrink-0">
         {renderStatusPill()}
 
@@ -141,60 +141,59 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={onToggleOffline}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
             snap.simulatedOffline
-              ? 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/30'
-              : 'bg-white/[0.04] text-slate-300 border-white/[0.08] hover:bg-white/[0.08]'
+              ? 'bg-zinc-950 text-white border-zinc-950 hover:bg-zinc-800'
+              : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400 hover:text-zinc-950'
           }`}
         >
           {snap.simulatedOffline ? (
             <WifiOff className="w-3.5 h-3.5" />
           ) : (
-            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+            <Wifi className="w-3.5 h-3.5" />
           )}
           <span className="hidden sm:inline">
-            {snap.simulatedOffline ? 'Reconnect' : 'Go Offline'}
+            {snap.simulatedOffline ? 'Reconnect' : 'Offline'}
           </span>
         </button>
 
         <button
           onClick={onOpenHandoff}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 transition cursor-pointer"
+          className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-950 hover:bg-zinc-800 text-white transition cursor-pointer shadow-sm"
         >
           <QrCode className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Share</span>
-          <span className="font-mono text-[11px] text-indigo-100/90">{snap.handoffCode}</span>
+          <span className="font-mono text-[11px] text-zinc-300">{snap.handoffCode}</span>
         </button>
 
         <button
           onClick={onCommitCheckpoint}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
             dirtyCount > 0
-              ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'
-              : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border-white/[0.08]'
+              ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-950 border-zinc-300'
+              : 'bg-white hover:bg-zinc-50 text-zinc-500 border-zinc-200 hover:text-zinc-950'
           }`}
         >
           <Save className="w-3.5 h-3.5" />
           <span className="hidden md:inline">Save</span>
         </button>
 
-        {/* Demo Lab & Device Controls Dropdown */}
+        {/* Demo Lab Dropdown */}
         <div className="relative">
           <button
             onClick={() => setLabOpen((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/[0.08] transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 hover:border-zinc-400 transition cursor-pointer"
           >
-            <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">Demo Lab</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition ${labOpen ? 'rotate-180' : ''}`} />
+            <FlaskConical className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Lab</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition ${labOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {labOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setLabOpen(false)} />
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#0e1424] border border-white/10 shadow-2xl p-3 z-50 space-y-3">
-                {/* Active Device Persona */}
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-zinc-200 shadow-2xl p-3 z-50 space-y-3">
                 <div>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                    Active Device · {Math.max(1, snap.devices.filter((d) => d.online).length)} online
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Device Identity · {Math.max(1, snap.devices.filter((d) => d.online).length)} online
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
@@ -212,11 +211,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                           }}
                           className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-[11px] transition cursor-pointer ${
                             active
-                              ? 'bg-indigo-500/20 border-indigo-500/50 text-white'
-                              : 'bg-white/[0.03] border-white/[0.06] text-slate-300 hover:bg-white/[0.07]'
+                              ? 'bg-zinc-950 text-white border-zinc-950 font-semibold'
+                              : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:border-zinc-400'
                           }`}
                         >
-                          <DeviceIcon type={p.type} className="w-3.5 h-3.5 text-indigo-400" />
+                          <DeviceIcon type={p.type} className="w-3.5 h-3.5" />
                           <span>{p.short}</span>
                         </button>
                       );
@@ -224,18 +223,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                   </div>
                 </div>
 
-                <div className="h-px bg-white/[0.07]" />
+                <div className="h-px bg-zinc-200" />
 
-                {/* Simulation & Debug Actions */}
                 <div className="space-y-1">
                   <button
                     onClick={() => {
                       setLabOpen(false);
                       onSimulateCrash();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-slate-200 hover:bg-rose-500/15 hover:text-rose-200 transition cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+                    <RotateCcw className="w-3.5 h-3.5 text-zinc-500" />
                     Simulate Crash &amp; Reload
                   </button>
 
@@ -244,9 +242,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                       setLabOpen(false);
                       onSimulateConflict();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-slate-200 hover:bg-amber-500/15 hover:text-amber-200 transition cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                   >
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-zinc-500" />
                     Simulate Offline Conflict
                   </button>
 
@@ -255,9 +253,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                       setLabOpen(false);
                       onOpenRecoveryBrief();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-200 transition cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-zinc-500" />
                     Preview Recovery Brief
                   </button>
 
@@ -266,20 +264,20 @@ export const TopBar: React.FC<TopBarProps> = ({
                       setLabOpen(false);
                       onToggleTelemetry();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-200 transition cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition cursor-pointer"
                   >
-                    <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                    <Activity className="w-3.5 h-3.5 text-zinc-500" />
                     {snap.state.navigation.telemetryOpen ? 'Hide Telemetry Log' : 'Show Telemetry Log'}
                   </button>
 
-                  <div className="h-px bg-white/[0.07] my-1" />
+                  <div className="h-px bg-zinc-200 my-1" />
 
                   <button
                     onClick={() => {
                       setLabOpen(false);
                       onResetWorkspace();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-slate-400 hover:bg-white/[0.05] hover:text-slate-200 transition cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Reset Demo Workspace

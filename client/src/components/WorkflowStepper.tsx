@@ -27,7 +27,7 @@ const STAGE_ICONS: Record<number, React.FC<{ className?: string }>> = {
 
 const SHORT_TITLES: Record<number, string> = {
   1: 'Data Source',
-  2: 'Canvas Studio',
+  2: 'Canvas',
   3: 'Calculations',
   4: 'Permissions',
   5: 'Publish',
@@ -61,9 +61,9 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
   const currentStage = state.workflow.currentStage;
 
   return (
-    <div className="h-12 border-b border-white/[0.06] bg-[#070a14] px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 relative z-20">
-      {/* Unified 5-Stage Pill Bar */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06] overflow-x-auto">
+    <div className="h-12 border-b border-zinc-200 bg-white px-4 lg:px-8 flex items-center justify-between gap-4 shrink-0 relative z-20">
+      {/* Light Editorial 5-Stage Pill Bar */}
+      <div className="flex items-center gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200/80 overflow-x-auto">
         {state.workflow.stages.map((st) => {
           const isActive = st.stage === currentStage;
           const isDone = st.completedItems.length === st.totalItems.length;
@@ -73,21 +73,21 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
             <div key={st.stage} className="relative flex items-center">
               <button
                 onClick={() => onSelectStage(st)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                    ? 'bg-zinc-950 text-white font-semibold shadow-sm'
                     : isDone
-                    ? 'text-emerald-300 hover:bg-white/[0.05]'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                    ? 'text-zinc-900 hover:bg-zinc-200/70'
+                    : 'text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/60'
                 }`}
               >
                 {isDone && !isActive ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-zinc-950" />
                 ) : (
                   <Icon className="w-3.5 h-3.5" />
                 )}
                 <span className="whitespace-nowrap">
-                  <span className="opacity-60 mr-1">{st.stage}.</span>
+                  <span className="opacity-55 mr-1">{st.stage}.</span>
                   {SHORT_TITLES[st.stage]}
                 </span>
               </button>
@@ -97,10 +97,10 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
                   setExpandedStage((prev) => (prev === st.stage ? null : st.stage))
                 }
                 title="Stage checklist"
-                className={`p-1 rounded-md transition cursor-pointer ${
+                className={`p-1 rounded-full transition cursor-pointer ${
                   isActive
-                    ? 'text-indigo-200 hover:bg-indigo-500/40'
-                    : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'
+                    ? 'text-zinc-300 hover:text-white'
+                    : 'text-zinc-400 hover:text-zinc-800'
                 }`}
               >
                 <ChevronDown
@@ -113,24 +113,24 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
               {expandedStage === st.stage && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setExpandedStage(null)} />
-                  <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-[#0e1424] border border-white/10 shadow-2xl p-3.5 z-50">
-                    <div className="text-xs font-semibold text-white">{st.title}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5 mb-2.5">{st.subtitle}</div>
+                  <div className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-white border border-zinc-200 shadow-2xl p-3.5 z-50">
+                    <div className="text-xs font-semibold text-zinc-950">{st.title}</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5 mb-2.5">{st.subtitle}</div>
                     <div className="space-y-1.5">
                       {st.totalItems.map((itemKey) => {
                         const checked = st.completedItems.includes(itemKey);
                         return (
                           <label
                             key={itemKey}
-                            className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer hover:bg-white/[0.04] px-2 py-1.5 rounded-lg"
+                            className="flex items-center gap-2 text-xs text-zinc-800 cursor-pointer hover:bg-zinc-100 px-2 py-1.5 rounded-lg"
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={() => onToggleStageItem(st.stage, itemKey)}
-                              className="rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500"
+                              className="rounded border-zinc-300 bg-white accent-zinc-950"
                             />
-                            <span className={checked ? 'line-through text-slate-500' : ''}>
+                            <span className={checked ? 'line-through text-zinc-400' : ''}>
                               {ITEM_LABELS[itemKey] || itemKey}
                             </span>
                           </label>
@@ -145,14 +145,14 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
         })}
       </div>
 
-      {/* Minimal Progress Indicator */}
+      {/* Progress Bar */}
       <div className="hidden md:flex items-center gap-2.5 shrink-0">
-        <span className="text-[11px] text-slate-400 font-medium">
-          Progress <span className="text-slate-200 font-mono ml-1">{completionPct}%</span>
+        <span className="text-[11px] text-zinc-500 font-medium">
+          Progress <span className="text-zinc-950 font-mono font-semibold ml-1">{completionPct}%</span>
         </span>
-        <div className="w-24 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+        <div className="w-24 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
+            className="h-full rounded-full bg-zinc-950 transition-all duration-300"
             style={{ width: `${completionPct}%` }}
           />
         </div>

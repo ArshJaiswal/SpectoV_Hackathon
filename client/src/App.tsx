@@ -163,7 +163,7 @@ export const App: React.FC = () => {
   const activeView = snap.state.navigation.activeView;
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#060913] text-slate-100 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-white text-zinc-950 overflow-hidden">
       <TopBar
         snap={snap}
         onTitleChange={(t) =>
